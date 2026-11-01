@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오늘의 타로 한 장</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#14102a;--card:#241b4a;--line:#6d5bd0;--gold:#f2c96b;--text:#efeaff;--sub:#b9b0e0}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{display:flex;flex-direction:column;align-items:center;padding:24px 16px 32px;background:radial-gradient(circle at 50% 0,#2b2160,var(--bg) 60%)}
+h1{font-size:22px;margin:8px 0 4px;color:var(--gold)}
+.sub{color:var(--sub);font-size:14px;margin:0 0 20px;text-align:center}
+.stage{perspective:900px;width:min(300px,80vw);height:min(440px,115vw)}
+.card{position:relative;width:100%;height:100%;transition:transform .8s;transform-style:preserve-3d}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:16px;border:2px solid var(--gold);backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;box-sizing:border-box}
+.back{background:repeating-linear-gradient(45deg,#2a1f5c,#2a1f5c 10px,#34286f 10px,#34286f 20px);font-size:64px}
+.front{background:linear-gradient(160deg,#2f2468,var(--card));transform:rotateY(180deg)}
+.num{color:var(--sub);font-size:13px;letter-spacing:2px}
+.sym{font-size:78px;margin:10px 0}
+.name{font-size:24px;font-weight:700;color:var(--gold)}
+.en{font-size:13px;color:var(--sub);margin-top:2px}
+.kw{margin-top:12px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px}
+.shuffle{animation:sh .6s ease-in-out 2}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-12px) rotate(-3deg)}75%{transform:translateX(12px) rotate(3deg)}}
+.read{width:min(340px,92vw);margin-top:20px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:16px;line-height:1.65;font-size:15px;display:none}
+.read b{color:var(--gold)}
+.read p{margin:0 0 10px}
+.read p:last-child{margin:0}
+button{margin-top:20px;background:var(--gold);color:#2a1f00;border:0;border-radius:999px;padding:14px 32px;font-size:17px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}
+.note{margin-top:28px;color:var(--sub);font-size:12px;text-align:center;line-height:1.7}
+.note a{color:var(--gold)}
+</style>
+</head>
+<body>
+<h1>🔮 오늘의 타로 한 장</h1>
+<p class="sub">마음속으로 고민을 하나 떠올리고<br>아래 버튼을 눌러 보세요</p>
+<div class="stage"><div class="card" id="card">
+<div class="face back">🔮</div>
+<div class="face front">
+<div class="num" id="num"></div><div class="sym" id="sym"></div>
+<div class="name" id="name"></div><div class="en" id="en"></div><div class="kw" id="kw"></div>
+</div></div></div>
+<div class="read" id="read"><p><b>카드의 뜻</b><br><span id="mean"></span></p><p><b>오늘의 한마디</b><br><span id="adv"></span></p></div>
+<button id="btn">카드 뽑기</button>
+<div class="note">재미로 보는 타로입니다. 중요한 결정은 스스로 판단하세요.<br>
+상담·문의 <a href="http://pf.kakao.com/_BRxbRj/posts" target="_blank" rel="noopener">석기시대 카카오톡 채널</a></div>
+<script>
+var C=[
+["0","바보","The Fool","🌱","새 출발","계산은 잠시 접어 두고 첫걸음을 떼기 좋은 때입니다. 가벼운 마음이 길을 엽니다.","일단 하나만 시작해 보세요."],
+["1","마법사","The Magician","✨","능력 발휘","필요한 재료는 이미 손에 있습니다. 아이디어를 실행으로 옮기면 결과가 따라옵니다.","가진 것부터 꺼내 쓰세요."],
+["2","여사제","The High Priestess","🌙","직관","겉으로 드러나지 않은 것을 읽어야 할 때입니다. 서두르지 말고 속마음에 귀 기울이세요.","오늘은 말보다 관찰이 이깁니다."],
+["3","여황제","The Empress","🌸","풍요","돌본 만큼 열매가 맺히는 시기입니다. 사람도 일도 정성을 들일수록 커집니다.","나 자신도 잘 챙기세요."],
+["4","황제","The Emperor","👑","안정과 책임","원칙과 구조가 힘이 됩니다. 흔들릴수록 기준을 분명히 세우세요.","계획표를 한 번 정리해 보세요."],
+["5","교황","The Hierophant","📜","조언과 전통","검증된 방법과 좋은 조언자가 도움이 됩니다. 기본기가 답일 수 있습니다.","믿을 만한 사람에게 물어보세요."],
+["6","연인","The Lovers","💞","선택과 관계","중요한 선택 앞에 있습니다. 마음이 끌리는 쪽과 가치에 맞는 쪽이 같은지 살펴보세요.","솔직한 대화가 답을 줍니다."],
+["7","전차","The Chariot","🏇","추진력","방향만 정하면 밀고 나갈 힘이 있습니다. 상반된 마음을 하나로 모으는 게 관건입니다.","오늘은 직진입니다."],
+["8","힘","Strength","🦁","부드러운 용기","센 힘보다 침착함이 이깁니다. 인내와 따뜻함으로 상황을 다룰 수 있습니다.","화내기 전에 숨 한 번 쉬세요."],
+["9","은둔자","The Hermit","🕯️","성찰","잠시 속도를 늦추고 안을 들여다볼 때입니다. 혼자 정리하는 시간이 길을 밝힙니다.","조용한 30분을 만드세요."],
+["10","운명의 수레바퀴","Wheel of Fortune","🎡","전환점","흐름이 바뀌는 시기입니다. 좋든 나쁘든 영원하지 않으니 변화에 올라타 보세요.","타이밍을 놓치지 마세요."],
+["11","정의","Justice","⚖️","균형과 공정","사실과 근거를 따져 판단할 때입니다. 뿌린 대로 거두는 흐름이 보입니다.","감정은 빼고 기록을 보세요."],
+["12","매달린 사람","The Hanged Man","🙃","관점 전환","막힌 듯하면 시각을 뒤집어 보세요. 기다림 속에 새로운 깨달음이 있습니다.","다른 사람 입장에서 보세요."],
+["13","죽음","Death","🍂","끝과 새 시작","실제 불길한 뜻이 아니라 한 시기가 끝나고 새 장이 열린다는 신호입니다. 정리해야 시작됩니다.","놓아줄 것 하나를 정하세요."],
+["14","절제","Temperance","🏺","조화","무엇이든 적당히 섞고 맞추는 시기입니다. 균형을 잡으면 흐름이 부드러워집니다.","무리하지 말고 리듬을 지키세요."],
+["15","악마","The Devil","⛓️","집착","나를 붙잡고 있는 습관이나 관계를 돌아볼 때입니다. 사슬은 생각보다 느슨합니다.","끊을 수 있는 것부터 끊으세요."],
+["16","탑","The Tower","⚡","급변","예상 밖의 변화가 올 수 있습니다. 무너지는 건 허술했던 부분이고, 그 뒤에 새로 짓습니다.","미리 점검하고 여유를 두세요."],
+["17","별","The Star","⭐","희망","힘든 시기 뒤에 찾아오는 회복의 카드입니다. 작은 희망이 점점 선명해집니다.","꾸준히 하던 걸 계속하세요."],
+["18","달","The Moon","🌕","불안과 불확실","상황이 흐릿해 불안이 커질 수 있습니다. 확실하지 않은 건 확인될 때까지 단정하지 마세요.","추측 말고 확인하세요."],
+["19","태양","The Sun","☀️","성공과 활력","밝고 확실한 긍정의 카드입니다. 노력이 인정받고 기쁜 소식이 들릴 수 있습니다.","좋은 일은 나눠 보세요."],
+["20","심판","Judgement","📯","재도전","과거를 정리하고 다시 일어서는 부름입니다. 미뤄 둔 일에 답을 줄 때입니다.","다시 연락하거나 다시 시작하세요."],
+["21","세계","The World","🌍","완성","한 단계를 마무리하고 성취를 맛보는 때입니다. 다음 무대가 이어집니다.","끝낸 걸 스스로 축하하세요."]
+];
+var S=[["컵","Cups","🏆","감정과 관계"],["완드","Wands","🔥","열정과 일"],["소드","Swords","⚔️","생각과 결단"],["펜타클","Pentacles","🪙","돈과 현실"]];
+var R=[
+["에이스","Ace","새로운 시작","새로운 시작의 씨앗이 보입니다. 작게라도 시작하면 커질 수 있습니다.","일단 작게 시작하세요."],
+["2","Two","선택과 균형","선택과 균형이 필요한 때입니다. 두 가지 사이에서 기준을 정해 보세요.","기준부터 정하세요."],
+["3","Three","첫 결실과 협력","첫 결실과 협력이 보입니다. 함께하면 확장됩니다.","혼자 말고 같이 하세요."],
+["4","Four","안정과 휴식","안정과 휴식의 시기입니다. 다만 너무 오래 머물면 정체가 됩니다.","쉬되, 멈추지는 마세요."],
+["5","Five","갈등과 시련","갈등이나 시련이 있을 수 있습니다. 부딪히며 배우는 과정입니다.","이기려 말고 배우세요."],
+["6","Six","회복과 나눔","흐름이 풀리고 회복되는 때입니다. 주고받음이 도움이 됩니다.","받은 만큼 나누세요."],
+["7","Seven","점검과 인내","점검과 인내가 필요합니다. 흔들리지 말고 끝까지 지켜보세요.","지금 방식이 맞는지 점검하세요."],
+["8","Eight","집중과 속도","속도와 집중이 붙는 시기입니다. 몰입하면 진전이 빠릅니다.","한 가지에 몰입하세요."],
+["9","Nine","마무리 직전","마무리 직전의 단계입니다. 지금까지의 노력이 곧 평가받습니다.","끝까지 힘내세요."],
+["10","Ten","한 사이클의 끝","한 사이클이 가득 찬 상태입니다. 완성이거나 짐이 과하다는 신호이니 나눠서 지세요.","혼자 다 지지 마세요."],
+["시종","Page","호기심과 소식","호기심과 배움의 단계이고, 새 소식이 올 수 있습니다.","궁금한 건 바로 알아보세요."],
+["기사","Knight","행동력","행동력이 앞서는 시기입니다. 방향만 맞으면 빠르게 나아갑니다.","속도보다 방향을 먼저 보세요."],
+["여왕","Queen","성숙한 돌봄","성숙한 돌봄과 안정감이 있는 때입니다. 내면의 힘으로 풀어 가세요.","여유 있게 품으세요."],
+["왕","King","숙련된 리더십","숙련된 리더십과 책임이 요구됩니다. 큰 그림을 보고 결정하세요.","책임질 각오로 정하세요."]
+];
+S.forEach(function(s){R.forEach(function(r){
+C.push(["",s[0]+" "+r[0],r[1]+" of "+s[1],s[2],r[2],s[3]+" 쪽에서는 "+r[3],r[4],"마이너 아르카나 · "+s[0]]);
+});});
+var card=document.getElementById("card"),btn=document.getElementById("btn"),read=document.getElementById("read"),last=-1;
+function $(i){return document.getElementById(i)}
+btn.onclick=function(){
+btn.disabled=true;read.style.display="none";card.classList.remove("flip");
+setTimeout(function(){card.classList.add("shuffle")},300);
+setTimeout(function(){
+card.classList.remove("shuffle");
+var i;do{i=Math.floor(Math.random()*C.length)}while(i===last);last=i;
+var c=C[i];
+$("num").textContent=(c[0]?c[0]+" · ":"")+(c[7]||"메이저 아르카나");$("sym").textContent=c[3];
+$("name").textContent=c[1];$("en").textContent=c[2];$("kw").textContent=c[4];
+$("mean").textContent=c[5];$("adv").textContent=c[6];
+card.classList.add("flip");
+setTimeout(function(){read.style.display="block";btn.disabled=false;btn.textContent="다시 뽑기";read.scrollIntoView({behavior:"smooth",block:"nearest"})},850);
+},1500);
+};
+</script>
+</body>
+</html>
