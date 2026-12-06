@@ -103,6 +103,40 @@
   .btn.ghost{border:1px solid var(--line);color:var(--tx)}
   footer{padding:28px 0 44px;text-align:center;font-size:11px;color:var(--tx3);line-height:1.9}
   footer b{color:var(--tx2);font-weight:600;letter-spacing:.05em}
+
+  /* ── 카카오톡 채널 플로팅 버튼 ─────────────── */
+  .kakao-float{
+    position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:999;
+    display:flex;align-items:center;justify-content:center;
+    width:56px;height:56px;border-radius:50%;
+    background:#FEE500;color:#3C1E1E;text-decoration:none;
+    box-shadow:0 6px 18px rgba(0,0,0,.36),0 0 0 1px rgba(0,0,0,.06);
+    transition:transform .25s ease,box-shadow .25s ease;
+  }
+  .kakao-float svg{width:28px;height:28px;display:block}
+  .kakao-float:hover,.kakao-float:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.44),0 0 0 1px rgba(0,0,0,.06)}
+  .kakao-float:focus-visible{outline:2px solid var(--gold-l);outline-offset:3px}
+  .kakao-float .kf-tip{
+    position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);
+    white-space:nowrap;background:#131317;color:var(--tx);font-size:11.5px;font-weight:600;
+    padding:6px 10px;border-radius:8px;border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.4);
+    opacity:0;pointer-events:none;transition:opacity .2s ease;
+  }
+  .kakao-float:hover .kf-tip,.kakao-float:focus-visible .kf-tip{opacity:1}
+  footer .kf-link{
+    display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 13px;border-radius:999px;
+    border:1px solid rgba(254,229,0,.3);background:rgba(254,229,0,.07);color:#FEE500;
+    text-decoration:none;font-size:11px;font-weight:600;letter-spacing:-0.01em;
+    transition:background .3s ease,border-color .3s ease;
+  }
+  footer .kf-link:hover{background:rgba(254,229,0,.15);border-color:rgba(254,229,0,.5)}
+  footer .kf-link svg{width:12px;height:12px;display:block;flex:none}
+  @media(max-width:600px){
+    .kakao-float{width:52px;height:52px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+    .kakao-float svg{width:26px;height:26px}
+    .kakao-float .kf-tip{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.kakao-float,.kakao-float .kf-tip{transition:none}}
   .rv{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
   .rv.on{opacity:1;transform:none}
 
@@ -297,8 +331,14 @@
 <footer>
   <b>STONEAGE LAB</b><br>
   뷰통령 김석기 · 석기시대 디지털마케팅<br>
-  서울 광진구 · 온라인 전국 · <a href="tel:01087199226" style="color:inherit;text-decoration:none">010-8719-9226</a>
+  서울 광진구 · 온라인 전국 · <a href="tel:01087199226" style="color:inherit;text-decoration:none">010-8719-9226</a><br>
+  <a class="kf-link" href="https://pf.kakao.com/_BRxbRj" target="_blank" rel="noopener" aria-label="카카오톡 채널 뷰통령 김석기 상담 열기"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 4.1c-4.57 0-8.27 2.9-8.27 6.47 0 2.27 1.5 4.26 3.77 5.4-.17.61-.6 2.28-.69 2.63-.11.44.16.43.34.31.15-.1 2.28-1.56 3.2-2.19.53.08 1.08.12 1.65.12 4.57 0 8.27-2.9 8.27-6.47S16.57 4.1 12 4.1Z"/></svg>카카오톡 채널 · 뷰통령 김석기</a>
 </footer>
+
+<a class="kakao-float" href="https://pf.kakao.com/_BRxbRj" target="_blank" rel="noopener" aria-label="카카오톡 채널 뷰통령 김석기 상담 열기">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 4.1c-4.57 0-8.27 2.9-8.27 6.47 0 2.27 1.5 4.26 3.77 5.4-.17.61-.6 2.28-.69 2.63-.11.44.16.43.34.31.15-.1 2.28-1.56 3.2-2.19.53.08 1.08.12 1.65.12 4.57 0 8.27-2.9 8.27-6.47S16.57 4.1 12 4.1Z"/></svg>
+  <span class="kf-tip">카톡으로 상담하기</span>
+</a>
 
 <script>
   (function(){
