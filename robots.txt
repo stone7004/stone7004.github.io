@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://stone7004.github.io/sitemap.xml
+Sitemap: https://stoneagelab.co.kr/sitemap.xml
