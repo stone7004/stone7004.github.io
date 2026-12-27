@@ -275,6 +275,415 @@
     html{scroll-behavior:auto}
   }
   @media(min-width:600px){.hero h1{font-size:40px}.portrait img{width:240px;height:240px}}
+
+  /* ── preview.html 전용: 모바일 최적화 초경량 인터랙션·모션 ──
+     원칙: transform / opacity 전용 (WebGL·3D·무거운 blur/box-shadow 애니메이션 금지) */
+
+  /* 0) 상단 2px 은은한 골드 스크롤 진행선 (transform: scaleX 전용) */
+  .scroll-bar{
+    position:fixed;top:0;left:0;right:0;height:2px;z-index:1100;pointer-events:none;
+    background:linear-gradient(90deg,var(--gold),var(--gold-l));
+    transform-origin:0 50%;transform:scaleX(0);opacity:.78;
+    will-change:transform;
+  }
+
+  /* 1) 히어로 영역: 호흡하는 골드 오로라 + 대각선 골드 빛줄기 (GPU 레이어) */
+  .hero{isolation:isolate}
+  .hero .wrap,.hero .portrait{position:relative;z-index:2}
+  .hero:before{
+    z-index:0;
+    background:radial-gradient(ellipse 72% 62% at 50% 32%,rgba(216,169,74,.30),rgba(216,169,74,.12) 42%,transparent 74%);
+    animation:heroGlow 9s ease-in-out infinite;
+    will-change:transform,opacity;
+  }
+  .hero:after{
+    content:"";position:absolute;inset:-32% -62%;z-index:1;pointer-events:none;
+    background:
+      linear-gradient(115deg,transparent 28%,rgba(242,207,126,.06) 38%,rgba(216,169,74,.22) 48%,rgba(242,207,126,.06) 58%,transparent 68%),
+      linear-gradient(115deg,transparent 60%,rgba(216,169,74,.12) 68%,transparent 76%);
+    transform:translate3d(-46%,0,0);
+    opacity:0;
+    animation:heroSheen 9.5s cubic-bezier(.45,.05,.55,.95) infinite;
+    will-change:transform,opacity;
+  }
+  @keyframes heroGlow{
+    0%,100%{opacity:.7;transform:translate3d(-50%,0,0) scale(1)}
+    50%{opacity:1;transform:translate3d(-50%,12px,0) scale(1.12)}
+  }
+  @keyframes heroSheen{
+    0%{opacity:0;transform:translate3d(-46%,0,0)}
+    10%{opacity:1}
+    48%{opacity:.95}
+    66%{opacity:0;transform:translate3d(46%,0,0)}
+    100%{opacity:0;transform:translate3d(46%,0,0)}
+  }
+
+  /* 메인 헤드라인 '끝났습니다.' 메탈릭 골드 텍스트 쉬머 (background-position 전용) */
+  @supports ((-webkit-background-clip:text) or (background-clip:text)){
+    .hero h1 em{
+      background-image:linear-gradient(100deg,#c8962f 0%,#d8a94a 38%,#f2cf7e 47%,#fff7e2 50%,#f2cf7e 53%,#d8a94a 62%,#c8962f 100%);
+      background-size:300% 100%;
+      background-position:0% 0;
+      -webkit-background-clip:text;background-clip:text;
+      -webkit-text-fill-color:transparent;color:transparent;
+      animation:headlineShimmer 4.8s linear infinite;
+      will-change:background-position;
+    }
+  }
+  @keyframes headlineShimmer{
+    0%{background-position:0% 0}
+    100%{background-position:100% 0}
+  }
+
+  /* 히어로 요소 순차 등장 (순수 CSS, JS 실패 시에도 안전) */
+  @keyframes heroRise{
+    from{opacity:0;transform:translate3d(0,18px,0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+  }
+  .hero .brand{animation:heroRise .72s cubic-bezier(.22,1,.36,1) .04s both}
+  .hero h1{animation:heroRise .82s cubic-bezier(.22,1,.36,1) .14s both}
+  .hero .lead{animation:heroRise .82s cubic-bezier(.22,1,.36,1) .26s both}
+  .hero .portrait{animation:heroRise .9s cubic-bezier(.22,1,.36,1) .36s both}
+
+  /* 프로필 프레임: 둥실 float(±5px) + 외곽 골드 오라 맥동 (opacity/transform 전용) */
+  .portrait img{
+    animation:portraitFloat 5.4s ease-in-out infinite;
+    will-change:transform;
+  }
+  @keyframes portraitFloat{
+    0%,100%{transform:translate3d(0,-5px,0)}
+    50%{transform:translate3d(0,5px,0)}
+  }
+  .portrait:before{
+    content:"";position:absolute;top:0;left:50%;
+    width:236px;height:236px;border-radius:50%;pointer-events:none;z-index:-1;
+    transform:translate3d(-50%,-14px,0) scale(.97);
+    background:radial-gradient(circle,rgba(216,169,74,.3) 46%,rgba(216,169,74,.08) 62%,transparent 72%);
+    animation:portraitHalo 5.4s ease-in-out infinite;
+    will-change:transform,opacity;
+  }
+  .portrait:after{
+    content:"";position:absolute;top:0;left:50%;
+    width:208px;height:208px;border-radius:50%;pointer-events:none;z-index:-1;
+    border:1.5px solid rgba(216,169,74,.6);
+    transform:translate3d(-50%,0,0) scale(1);
+    opacity:0;
+    animation:portraitRing 5.4s cubic-bezier(.22,1,.36,1) infinite;
+    will-change:transform,opacity;
+  }
+  @keyframes portraitHalo{
+    0%,100%{opacity:.6;transform:translate3d(-50%,-14px,0) scale(.97)}
+    50%{opacity:1;transform:translate3d(-50%,-14px,0) scale(1.06)}
+  }
+  @keyframes portraitRing{
+    0%{opacity:0;transform:translate3d(-50%,0,0) scale(1)}
+    35%{opacity:.55}
+    100%{opacity:0;transform:translate3d(-50%,0,0) scale(1.22)}
+  }
+  @media(min-width:600px){
+    .portrait:before{width:272px;height:272px;transform:translate3d(-50%,-16px,0) scale(.97)}
+    .portrait:after{width:240px;height:240px}
+    @keyframes portraitHalo{
+      0%,100%{opacity:.6;transform:translate3d(-50%,-16px,0) scale(.97)}
+      50%{opacity:1;transform:translate3d(-50%,-16px,0) scale(1.06)}
+    }
+  }
+
+  /* 2) 스크롤 리빌: translateY(28px) -> 0 탄력 등장 */
+  .rv{
+    opacity:0;
+    transform:translate3d(0,28px,0);
+    transition:opacity .8s cubic-bezier(.22,1,.36,1),transform .8s cubic-bezier(.34,1.3,.64,1);
+  }
+  .rv.on{opacity:1;transform:translate3d(0,0,0)}
+
+  /* 핵심 숫자 4칸 순차 페이드업 + 터치 골드 테두리 빛 번짐 */
+  .nums div{position:relative;overflow:hidden;transition:transform .32s cubic-bezier(.22,1,.36,1)}
+  .nums div:after{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+    box-shadow:inset 0 0 0 1px rgba(242,207,126,.42),inset 0 0 22px rgba(216,169,74,.11);
+    transition:opacity .38s cubic-bezier(.22,1,.36,1);
+  }
+  .nums div.is-glow:after,.nums div:active:after{opacity:1}
+  @media(hover:hover){.nums div:hover:after{opacity:1}}
+
+  /* 3) 주요 카드·스튜디오·채널·쇼케이스: GPU 친화 골드 테두리 빛 번짐
+        (box-shadow 직접 애니메이션 대신 ::after opacity 전환 사용) */
+  .card,.studio,.chn,.studio .shot,.philo{
+    position:relative;
+  }
+  .card,.studio,.chn,.studio .shot{
+    overflow:hidden;
+    transition:transform .38s cubic-bezier(.22,1,.36,1),border-color .38s ease;
+  }
+  /* 기존 무거운 box-shadow 직접 전환 덮어쓰기 (모바일 버벅임 방지) */
+  .card:hover,.card:active,.studio:hover,.studio:active,.chn:hover,.chn:active{
+    box-shadow:none;
+    border-color:rgba(216,169,74,.24);
+  }
+  .card:after,.studio:after,.chn:after,.studio .shot:after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
+    opacity:0;
+    box-shadow:inset 0 0 0 1px rgba(242,207,126,.55),inset 0 0 26px rgba(216,169,74,.13);
+    transition:opacity .42s cubic-bezier(.22,1,.36,1);
+  }
+  /* 상단 은은한 골드 스윕/오라 */
+  .card:before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;opacity:0;
+    background:radial-gradient(120% 80% at 15% 0%,rgba(242,207,126,.11),transparent 62%);
+    transition:opacity .45s cubic-bezier(.22,1,.36,1);
+  }
+  .card > *,.studio > *,.chn > *,.studio .shot > *{position:relative;z-index:2}
+  .card .no{position:absolute;z-index:2;transition:color .38s ease,transform .38s cubic-bezier(.22,1,.36,1)}
+
+  /* 모바일 터치 & 데스크톱 호버 반응 분리 (끈적한 hover 잔상 방지) */
+  .card:active,.chn:active,.studio .shot:active{transform:scale(.988)}
+  .card.is-glow:after,.card.is-glow:before,
+  .card:active:after,.card:active:before,
+  .studio.is-glow:after,.studio:active:after,
+  .chn.is-glow:after,.chn:active:after,
+  .studio .shot.is-glow:after,.studio .shot:active:after{opacity:1}
+  .card.is-glow .no,.card:active .no{color:rgba(242,207,126,.85);transform:scale(1.06)}
+
+  @media(hover:hover){
+    .card:hover{transform:translate3d(0,-3px,0)}
+    .card:hover:after,.card:hover:before{opacity:1}
+    .card:hover .no{color:rgba(242,207,126,.88);transform:scale(1.06)}
+    .studio:hover:after{opacity:1}
+    .chn:hover{transform:translate3d(0,-2px,0)}
+    .chn:hover:after{opacity:1}
+    .studio .shot:hover{transform:translate3d(0,-3px,0)}
+    .studio .shot:hover:after{opacity:1}
+    .studio .shot img{transition:transform .55s cubic-bezier(.22,1,.36,1)}
+    .studio .shot:hover img{transform:scale(1.03)}
+  }
+
+  /* 철학 박스: box-shadow keyframe repaint 제거 -> ::before opacity 펄스로 교체 */
+  .philo{animation:none;overflow:hidden}
+  .philo:before{
+    content:"";position:absolute;inset:-18%;pointer-events:none;z-index:0;opacity:.35;
+    background:radial-gradient(ellipse at 50% 45%,rgba(216,169,74,.2),transparent 65%);
+    animation:philoBreath 8s ease-in-out infinite;
+    will-change:opacity,transform;
+  }
+  .philo > *{position:relative;z-index:1}
+  @keyframes philoBreath{
+    0%,100%{opacity:.28;transform:scale(.96)}
+    50%{opacity:.82;transform:scale(1.04)}
+  }
+
+  /* 4) 스튜디오 12개 도구 카드: 순차 스크롤 떠오름 + 골드 테두리 빛 번짐 */
+  .studio .menu{position:relative;isolation:isolate}
+  .studio .menu li{
+    position:relative;overflow:hidden;
+    opacity:0;
+    transform:translate3d(0,14px,0) scale(.972);
+    transition:
+      opacity .56s cubic-bezier(.22,1,.36,1),
+      transform .56s cubic-bezier(.22,1,.36,1);
+    cursor:pointer;
+    touch-action:manipulation;
+  }
+  .studio .menu.is-in li{
+    opacity:1;
+    transform:translate3d(0,0,0) scale(1);
+  }
+  /* 등장 완료 후에는 터치 반응이 즉각적이도록 빠른 전환으로 교체 */
+  .studio .menu.is-ready li{
+    transition-delay:0ms !important;
+    transition:transform .22s cubic-bezier(.22,1,.36,1);
+  }
+  .studio .menu li:before{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0;
+    background:radial-gradient(125% 110% at 18% 0%,rgba(242,207,126,.16),rgba(216,169,74,.05) 52%,transparent 78%);
+    transition:opacity .34s cubic-bezier(.22,1,.36,1);
+  }
+  .studio .menu li:after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;
+    box-shadow:inset 0 0 0 1px rgba(242,207,126,.68),inset 0 0 18px rgba(216,169,74,.18);
+    transition:opacity .34s cubic-bezier(.22,1,.36,1);
+  }
+  .studio .menu li > *{position:relative;z-index:2}
+  .studio .menu li i{
+    transition:color .28s ease,opacity .28s ease,transform .28s cubic-bezier(.22,1,.36,1);
+  }
+  .studio .menu li b{transition:color .28s ease}
+  .studio .menu li.is-glow,
+  .studio .menu li:active{z-index:2}
+  .studio .menu li:active{transform:scale(.975)}
+  .studio .menu li.is-glow:before,.studio .menu li:active:before,
+  .studio .menu li.is-glow:after,.studio .menu li:active:after{opacity:1}
+  .studio .menu li.is-glow i,.studio .menu li:active i{color:var(--gold-l);opacity:1;transform:scale(1.1)}
+  .studio .menu li.is-glow b,.studio .menu li:active b{color:var(--gold-l)}
+
+  /* 12개 도구 카드 스포트라이트 순환: 01→02→… 골드 포커스 이동 + 살짝 들림 */
+  .studio .menu li.is-spot{
+    z-index:3;
+    transform:translate3d(0,-2px,0) scale(1.012);
+  }
+  .studio .menu li.is-spot:before,
+  .studio .menu li.is-spot:after{opacity:1}
+  .studio .menu li.is-spot i{color:var(--gold-l);opacity:1;transform:scale(1.12)}
+  .studio .menu li.is-spot b{color:var(--gold-l)}
+  @media(hover:hover){
+    .studio .menu li:hover{z-index:2}
+    .studio .menu li:hover:before,.studio .menu li:hover:after{opacity:1}
+    .studio .menu li:hover i{color:var(--gold-l);opacity:1;transform:scale(1.1)}
+    .studio .menu li:hover b{color:var(--gold-l)}
+    .studio .menu li:hover:active{transform:scale(.978)}
+  }
+
+  /* 포스터·카드뉴스 갤러리 썸네일 순차 등장 */
+  .studio .gallery .shot{
+    opacity:0;
+    transform:translate3d(0,18px,0) scale(.975);
+    transition:opacity .62s cubic-bezier(.22,1,.36,1),transform .62s cubic-bezier(.22,1,.36,1),border-color .35s ease;
+  }
+  .studio .gallery.is-in .shot{opacity:1;transform:translate3d(0,0,0) scale(1)}
+  .studio .gallery.is-ready .shot{transition-delay:0ms !important;transition:transform .32s cubic-bezier(.22,1,.36,1),border-color .35s ease}
+
+  /* 경력 목록 순차 등장 */
+  .cred li{
+    opacity:0;transform:translate3d(0,12px,0);
+    transition:opacity .58s cubic-bezier(.22,1,.36,1),transform .58s cubic-bezier(.22,1,.36,1);
+  }
+  .cred.on li{opacity:1;transform:translate3d(0,0,0)}
+  .cred.on li:nth-child(1){transition-delay:40ms}
+  .cred.on li:nth-child(2){transition-delay:110ms}
+  .cred.on li:nth-child(3){transition-delay:180ms}
+
+  /* 5) 버튼 고급 클릭·터치 피드백 + 은은한 골드 광택 스윕 */
+  .btn{
+    position:relative;overflow:hidden;isolation:isolate;
+    touch-action:manipulation;
+    transition:transform .24s cubic-bezier(.22,1,.36,1),border-color .35s ease,box-shadow .35s ease;
+  }
+  .btn.primary{
+    box-shadow:0 10px 26px rgba(216,169,74,.2);
+  }
+  .btn.primary:before{
+    content:"";position:absolute;top:0;bottom:0;left:0;width:52%;pointer-events:none;z-index:1;
+    background:linear-gradient(105deg,transparent 0%,rgba(255,248,224,.18) 30%,rgba(255,252,240,.42) 50%,rgba(255,248,224,.18) 70%,transparent 100%);
+    transform:translate3d(-170%,0,0) skewX(-20deg);
+    animation:btnSheen 4.6s cubic-bezier(.45,.05,.55,.95) infinite;
+    will-change:transform;
+  }
+  .btn.primary:after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:0;
+    box-shadow:inset 0 0 0 1px rgba(255,244,210,.55),inset 0 1px 0 rgba(255,255,255,.35);
+    transition:opacity .28s ease;
+  }
+  @keyframes btnSheen{
+    0%,45%{transform:translate3d(-170%,0,0) skewX(-20deg)}
+    80%,100%{transform:translate3d(360%,0,0) skewX(-20deg)}
+  }
+  .btn.ghost:after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:0;
+    box-shadow:inset 0 0 0 1px rgba(242,207,126,.55),inset 0 0 22px rgba(216,169,74,.14);
+    transition:opacity .3s ease;
+  }
+  .btn:active,.btn.is-pressed{
+    transform:translate3d(0,1px,0) scale(.972);
+    transition-duration:.1s;
+  }
+  .btn.primary:active:after,.btn.primary.is-pressed:after,
+  .btn.ghost:active:after,.btn.ghost.is-pressed:after{opacity:1}
+  @media(hover:hover){
+    .btn.primary:hover{transform:translate3d(0,-2px,0)}
+    .btn.primary:hover:after{opacity:1}
+    .btn.primary:hover:active{transform:translate3d(0,1px,0) scale(.975)}
+    .btn.ghost:hover{transform:translate3d(0,-2px,0);border-color:rgba(216,169,74,.32)}
+    .btn.ghost:hover:after{opacity:1}
+    .btn.ghost:hover:active{transform:translate3d(0,1px,0) scale(.975)}
+  }
+
+  /* 카드 하단 링크 피드백 */
+  .card .more{
+    position:relative;border-bottom-color:rgba(216,169,74,.28);
+    transition:color .28s ease,transform .22s cubic-bezier(.22,1,.36,1);
+    touch-action:manipulation;
+  }
+  .card .more:before{
+    content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+    background:var(--gold-l);transform-origin:0 50%;transform:scaleX(0);
+    transition:transform .34s cubic-bezier(.22,1,.36,1);
+  }
+  .card .more:after{transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .28s ease}
+  .card .more:active{transform:scale(.965)}
+  .card .more:active:before{transform:scaleX(1)}
+  @media(hover:hover){
+    .card .more:hover:before{transform:scaleX(1)}
+    .card .more:hover:after{transform:translate3d(2px,-2px,0);opacity:1}
+  }
+
+  /* 터치·클릭 순간의 가벼운 골드 리플 파동 (transform: scale + opacity 전용) */
+  .tap-ripple{
+    position:absolute;border-radius:50%;pointer-events:none;z-index:3;
+    background:radial-gradient(circle,rgba(242,207,126,.42) 0%,rgba(216,169,74,.16) 45%,transparent 72%);
+    transform:translate3d(-50%,-50%,0) scale(0);
+    opacity:1;
+    animation:tapRipple .56s cubic-bezier(.22,1,.36,1) forwards;
+    will-change:transform,opacity;
+  }
+  .btn.primary .tap-ripple{
+    background:radial-gradient(circle,rgba(255,250,235,.55) 0%,rgba(255,236,184,.22) 46%,transparent 74%);
+  }
+  @keyframes tapRipple{
+    0%{transform:translate3d(-50%,-50%,0) scale(0);opacity:.9}
+    100%{transform:translate3d(-50%,-50%,0) scale(1);opacity:0}
+  }
+
+  /* 카카오톡 플로팅 버튼: 은은한 대기 파동 + 쫀득한 터치 피드백 */
+  .kakao-float:before,.kakao-float:after{
+    content:"";position:absolute;inset:-4px;border-radius:50%;pointer-events:none;
+    border:1.5px solid rgba(216,169,74,.62);
+    opacity:0;transform:scale(.92);
+    animation:kfPing 4.4s cubic-bezier(.22,1,.36,1) infinite;
+    will-change:transform,opacity;
+  }
+  .kakao-float:after{animation-delay:2.2s;border-color:rgba(242,207,126,.5)}
+  @keyframes kfPing{
+    0%{opacity:0;transform:scale(.92)}
+    18%{opacity:.65}
+    62%,100%{opacity:0;transform:scale(1.26)}
+  }
+  .kakao-float:active{transform:scale(.92);transition-duration:.12s}
+
+  footer .kf-link{transition:background .28s ease,border-color .28s ease,transform .2s cubic-bezier(.22,1,.36,1)}
+  footer .kf-link:active{transform:scale(.96)}
+
+  /* 라이트박스 부드러운 페이드·줌 (opacity/transform 전용) */
+  .studio-lb{
+    display:flex;opacity:0;pointer-events:none;visibility:hidden;
+    transition:opacity .28s cubic-bezier(.22,1,.36,1),visibility .28s ease;
+  }
+  .studio-lb.open{opacity:1;pointer-events:auto;visibility:visible}
+  .studio-lb .lb-box{
+    transform:scale(.955) translate3d(0,8px,0);
+    transition:transform .32s cubic-bezier(.22,1,.36,1);
+  }
+  .studio-lb.open .lb-box{transform:scale(1) translate3d(0,0,0)}
+  .studio-lb .lb-btn,.studio-lb .lb-close{
+    transition:transform .18s cubic-bezier(.22,1,.36,1),border-color .25s ease;
+  }
+  .studio-lb .lb-btn:active,.studio-lb .lb-close:active{transform:scale(.9)}
+
+  /* 접근성: 모션 축소 환경 완벽 대응 */
+  @media (prefers-reduced-motion:reduce){
+    .scroll-bar,.hero:after,.portrait:before,.portrait:after,.philo:before,.btn.primary:before,.kakao-float:before,.kakao-float:after,.tap-ripple{
+      display:none !important;animation:none !important;
+    }
+    .hero .brand,.hero h1,.hero .lead,.hero .portrait{animation:none !important;opacity:1 !important;transform:none !important}
+    .portrait img,.studio .menu li.is-spot{animation:none !important;transform:none !important}
+    .hero h1 em{animation:none !important;background:none !important;-webkit-text-fill-color:var(--gold-l) !important}
+    .rv,.studio .menu li,.studio .gallery .shot,.cred li{
+      opacity:1 !important;transform:none !important;transition:none !important;
+    }
+    .card,.studio,.chn,.btn,.studio-lb,.studio-lb .lb-box,.studio .menu li:before,.studio .menu li:after,
+    .card:before,.card:after,.studio:after,.chn:after,.studio .shot:after,.nums div:after{
+      transition:none !important;
+    }
+  }
 </style>
 <link rel="canonical" href="https://stoneagelab.co.kr/">
 <meta property="og:type" content="website">
@@ -348,6 +757,7 @@
 </script>
 </head>
 <body>
+<div class="scroll-bar" id="scrollBar" aria-hidden="true"></div>
 
 <section class="hero">
   <div class="wrap">
@@ -517,15 +927,22 @@
       cap.textContent = s.getAttribute('data-cap') || '';
       cnt.textContent = (idx + 1) + ' / ' + shots.length;
     }
+    var reduceLb = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var lbTimer = null;
     function open(i){
+      if (lbTimer) { clearTimeout(lbTimer); lbTimer = null; }
       idx = i; lastFocus = document.activeElement; render();
-      lb.hidden = false; lb.classList.add('open');
+      lb.hidden = false;
+      void lb.offsetWidth;
+      lb.classList.add('open');
       document.body.style.overflow = 'hidden';
       lb.querySelector('.lb-close').focus();
     }
     function close(){
-      lb.classList.remove('open'); lb.hidden = true;
+      lb.classList.remove('open');
       document.body.style.overflow = '';
+      if (reduceLb) { lb.hidden = true; }
+      else { lbTimer = setTimeout(function(){ lb.hidden = true; lbTimer = null; }, 290); }
       if (lastFocus && lastFocus.focus) lastFocus.focus();
     }
     function step(d){ idx = (idx + d + shots.length) % shots.length; render(); }
@@ -629,23 +1046,251 @@
   (function(){
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var els = document.querySelectorAll('.rv');
+    var menu = document.querySelector('.studio .menu');
+    var gallery = document.querySelector('.studio .gallery');
+    var menuItems = menu ? Array.prototype.slice.call(menu.querySelectorAll('li')) : [];
+    var shotItems = gallery ? Array.prototype.slice.call(gallery.querySelectorAll('.shot')) : [];
 
-    /* 스크롤 진입 페이드 */
+    /* 스포트라이트 순환 상태 (도구 카드가 화면에 보일 때만 01→02→… 이동) */
+    var spotIdx = -1, spotTimer = null, spotOn = false, spotPauseUntil = 0;
+    var spotPaint = function(i){
+      for (var n = 0; n < menuItems.length; n++) {
+        if (n === i) menuItems[n].classList.add('is-spot');
+        else menuItems[n].classList.remove('is-spot');
+      }
+      spotIdx = i;
+    };
+    var spotClear = function(){
+      for (var n = 0; n < menuItems.length; n++) menuItems[n].classList.remove('is-spot');
+      spotIdx = -1;
+    };
+    var spotTick = function(){
+      spotTimer = null;
+      if (!spotOn || !menuItems.length) return;
+      if (!document.hidden && Date.now() >= spotPauseUntil) spotPaint((spotIdx + 1) % menuItems.length);
+      spotTimer = setTimeout(spotTick, 1150);
+    };
+    var spotStart = function(){
+      if (spotOn || !menuItems.length || !menu || !menu.classList.contains('is-ready')) return;
+      var r = menu.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= window.innerHeight) return;
+      spotOn = true;
+      if (spotTimer) clearTimeout(spotTimer);
+      spotTimer = setTimeout(spotTick, 320);
+    };
+    var spotStop = function(){
+      spotOn = false;
+      if (spotTimer) { clearTimeout(spotTimer); spotTimer = null; }
+    };
+
+    /* 1) 스크롤 진입 페이드업 (같은 화면에 들어온 요소끼리 자연스럽게 스태거) */
     if (!('IntersectionObserver' in window) || reduce) {
-      for (var k=0;k<els.length;k++){ els[k].classList.add('on'); }
+      for (var k = 0; k < els.length; k++) els[k].classList.add('on');
+      if (menu) { menu.classList.add('is-in', 'is-ready'); }
+      if (gallery) { gallery.classList.add('is-in', 'is-ready'); }
     } else {
-      var io = new IntersectionObserver(function(en){
-        en.forEach(function(e){
-          if (e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); }
+      var io = new IntersectionObserver(function(entries){
+        var visible = [];
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) visible.push(entries[i].target);
+        }
+        visible.sort(function(a, b){
+          return a.getBoundingClientRect().top - b.getBoundingClientRect().top;
         });
-      },{threshold:.12, rootMargin:'0px 0px -40px 0px'});
-      Array.prototype.forEach.call(els, function(e,i){
-        e.style.transitionDelay = (Math.min(i,3)*60)+'ms';
-        io.observe(e);
+        visible.forEach(function(el, idx){
+          if (el.classList.contains('on')) return;
+          el.style.transitionDelay = (Math.min(idx, 5) * 55) + 'ms';
+          el.classList.add('on');
+          io.unobserve(el);
+          setTimeout(function(){ el.style.transitionDelay = ''; }, 900 + idx * 60);
+        });
+      }, {threshold: 0.1, rootMargin: '0px 0px -28px 0px'});
+
+      Array.prototype.forEach.call(els, function(el){ io.observe(el); });
+
+      /* 2) 스튜디오 12개 도구 카드: 45ms 간격 순차 웨이브 리빌 + 스포트라이트 순환 */
+      if (menu) {
+        Array.prototype.forEach.call(menuItems, function(li, idx){
+          li.style.transitionDelay = (idx * 45) + 'ms';
+        });
+        var menuReveal = function(){
+          if (menu.classList.contains('is-in')) return;
+          menu.classList.add('is-in');
+          setTimeout(function(){
+            menu.classList.add('is-ready');
+            spotStart();
+          }, menuItems.length * 45 + 640);
+        };
+        var mio = new IntersectionObserver(function(entries){
+          entries.forEach(function(e){
+            if (e.isIntersecting) {
+              menuReveal();
+              mio.unobserve(menu);
+            }
+          });
+        }, {threshold: 0.08, rootMargin: '0px 0px -24px 0px'});
+        mio.observe(menu);
+
+        /* 화면 밖으로 나가면 순환 정지, 들어오면 재개 */
+        if ('IntersectionObserver' in window) {
+          var mvio = new IntersectionObserver(function(entries){
+            entries.forEach(function(e){
+              if (e.isIntersecting) spotStart();
+              else { spotStop(); spotClear(); }
+            });
+          }, {threshold: 0.02});
+          mvio.observe(menu);
+        }
+      }
+
+      /* 3) 쇼케이스 포스터·카드뉴스 썸네일 순차 등장 */
+      if (gallery) {
+        Array.prototype.forEach.call(shotItems, function(shot, idx){
+          shot.style.transitionDelay = (Math.min(idx, 5) * 65) + 'ms';
+        });
+        var galleryReveal = function(){
+          if (gallery.classList.contains('is-in')) return;
+          gallery.classList.add('is-in');
+          setTimeout(function(){ gallery.classList.add('is-ready'); }, shotItems.length * 65 + 680);
+        };
+        var gio = new IntersectionObserver(function(entries){
+          entries.forEach(function(e){
+            if (e.isIntersecting) {
+              galleryReveal();
+              gio.unobserve(gallery);
+            }
+          });
+        }, {threshold: 0.08, rootMargin: '0px 0px -24px 0px'});
+        gio.observe(gallery);
+      }
+
+      /* 안전장치: 빠르게 스크롤해 지나쳤거나 IO가 놓친 요소가 opacity:0으로 남지 않게 */
+      var sweepPending = false;
+      var sweep = function(){
+        sweepPending = false;
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+        var now = (window.performance && performance.now) ? performance.now() : Date.now();
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i];
+          if (el.classList.contains('on')) continue;
+          var r = el.getBoundingClientRect();
+          if (r.bottom <= 0) { el.classList.add('on'); continue; }
+          if (r.top < vh - 24) {
+            if (!el.__seenAt) el.__seenAt = now;
+            else if (now - el.__seenAt > 650) el.classList.add('on');
+          }
+        }
+        if (menu && !menu.classList.contains('is-in')) {
+          var mr = menu.getBoundingClientRect();
+          if (mr.bottom > 0 && mr.top < vh) menuReveal();
+        }
+        if (gallery && !gallery.classList.contains('is-in')) {
+          var gr = gallery.getBoundingClientRect();
+          if (gr.bottom > 0 && gr.top < vh) galleryReveal();
+        }
+      };
+      var requestSweep = function(){
+        if (sweepPending) return;
+        sweepPending = true;
+        if (window.requestAnimationFrame) requestAnimationFrame(sweep);
+        else setTimeout(sweep, 60);
+      };
+      sweep();
+      window.addEventListener('scroll', requestSweep, {passive: true});
+      window.addEventListener('resize', requestSweep, {passive: true});
+      window.addEventListener('load', requestSweep);
+      window.addEventListener('pageshow', requestSweep);
+      document.addEventListener('visibilitychange', requestSweep);
+      setTimeout(requestSweep, 900);
+    }
+
+    /* 4) 상단 골드 스크롤 진행선 (passive + rAF + transform:scaleX 전용) */
+    var bar = document.getElementById('scrollBar');
+    if (bar && !reduce) {
+      var ticking = false;
+      var updateBar = function(){
+        var docH = document.documentElement.scrollHeight - window.innerHeight;
+        var ratio = docH > 0 ? Math.min(Math.max(window.scrollY / docH, 0), 1) : 0;
+        bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+        ticking = false;
+      };
+      updateBar();
+      window.addEventListener('scroll', function(){
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateBar);
+        }
+      }, {passive: true});
+      window.addEventListener('resize', updateBar, {passive: true});
+    }
+
+    /* 5) 카드 터치 시 은은한 골드 테두리 빛 번짐 잔상 (모바일 호버 보완) */
+    if (!reduce) {
+      var glowTargets = document.querySelectorAll('.studio .menu li, .card, .studio, .chn, .studio .shot, .nums div');
+      var bindGlow = function(el){
+        var timer = null;
+        el.addEventListener('pointerdown', function(e){
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (timer) clearTimeout(timer);
+          el.classList.add('is-glow');
+        }, {passive: true});
+        var clear = function(){
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(function(){ el.classList.remove('is-glow'); }, 360);
+        };
+        el.addEventListener('pointerup', clear, {passive: true});
+        el.addEventListener('pointercancel', function(){
+          if (timer) clearTimeout(timer);
+          el.classList.remove('is-glow');
+        }, {passive: true});
+        el.addEventListener('pointerleave', function(){
+          if (timer) clearTimeout(timer);
+          el.classList.remove('is-glow');
+        }, {passive: true});
+      };
+      Array.prototype.forEach.call(glowTargets, bindGlow);
+
+      /* 도구 카드 직접 터치 → 즉시 그 카드를 스포트라이트로 고정 (5초 뒤 순환 재개) */
+      if (menuItems.length) {
+        menuItems.forEach(function(li, idx){
+          li.addEventListener('pointerdown', function(e){
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            spotPauseUntil = Date.now() + 5200;
+            spotPaint(idx);
+          }, {passive: true});
+        });
+      }
+    }
+
+    /* 6) 버튼·채널 클릭/터치 피드백: 초경량 골드 리플 (transform/opacity 전용) */
+    if (!reduce) {
+      var rippleTargets = document.querySelectorAll('.btn, .chn');
+      Array.prototype.forEach.call(rippleTargets, function(el){
+        el.addEventListener('pointerdown', function(e){
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          el.classList.add('is-pressed');
+          var rect = el.getBoundingClientRect();
+          var size = Math.max(rect.width, rect.height) * 1.45;
+          var x = e.clientX - rect.left;
+          var y = e.clientY - rect.top;
+          var r = document.createElement('span');
+          r.className = 'tap-ripple';
+          r.style.width = size + 'px';
+          r.style.height = size + 'px';
+          r.style.left = x + 'px';
+          r.style.top = y + 'px';
+          el.appendChild(r);
+          r.addEventListener('animationend', function(){ if (r.parentNode) r.parentNode.removeChild(r); });
+          setTimeout(function(){ if (r.parentNode) r.parentNode.removeChild(r); }, 700);
+        }, {passive: true});
+        var release = function(){ el.classList.remove('is-pressed'); };
+        el.addEventListener('pointerup', release, {passive: true});
+        el.addEventListener('pointercancel', release, {passive: true});
+        el.addEventListener('pointerleave', release, {passive: true});
       });
     }
 
-    /* 핵심 숫자 카운트업 */
+    /* 7) 핵심 숫자 카운트업 (기존 동작 유지) */
     function countUp(el){
       var to = parseFloat(el.getAttribute('data-to'));
       if (isNaN(to)) return;
@@ -654,9 +1299,9 @@
       var dur = 1200, start = null;
       function step(ts){
         if (start === null) start = ts;
-        var p = Math.min((ts-start)/dur, 1);
-        var e = 1 - Math.pow(1-p, 3);
-        el.textContent = pre + Math.round(to*e) + suf;
+        var p = Math.min((ts - start) / dur, 1);
+        var e = 1 - Math.pow(1 - p, 3);
+        el.textContent = pre + Math.round(to * e) + suf;
         if (p < 1) { requestAnimationFrame(step); }
         else { el.textContent = pre + to + suf; }
       }
@@ -669,13 +1314,13 @@
       var nio = new IntersectionObserver(function(en){
         if (fired) return;
         en.forEach(function(e){
-          if (e.isIntersecting){
+          if (e.isIntersecting) {
             fired = true;
             Array.prototype.forEach.call(strongs, countUp);
             nio.disconnect();
           }
         });
-      },{threshold:.45});
+      }, {threshold: 0.45});
       nio.observe(nums);
     }
   })();
